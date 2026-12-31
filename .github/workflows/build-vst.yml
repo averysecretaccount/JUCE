@@ -1,0 +1,61 @@
+name: Build VST Plugin
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-14] # Ubuntu, Windows, and Apple Silicon Mac
+        build_type: [Release]
+        c_compiler: [gcc, clang, cl]
+        
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: 'recursive' # Ensures JUCE submodule is downloaded
+
+    - name: Install Dependencies (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libasound2-dev libx11-dev libxcursor-dev libxinerama-dev libxrandr-dev libgl1-mesa-dev
+
+    - name: Install Dependencies (macOS)
+      if: runner.os == 'macOS'
+      run: |
+        brew install juce
+
+    - name: Configure CMake
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+    - name: Build
+      run: |
+        cmake --build build --config ${{ matrix.build_type }}
+
+    - name: Upload Artifact (Windows)
+      if: runner.os == 'Windows'
+      uses: actions/upload-artifact@v4
+      with:
+        name: YtStem-Win-VST3
+        path: build/YtStemPlugin.vst3
+
+    - name: Upload Artifact (macOS)
+      if: runner.os == 'macOS'
+      uses: actions/upload-artifact@v4
+      with:
+        name: YtStem-Mac-VST3
+        path: build/YtStemPlugin.vst3
+
+    - name: Upload Artifact (Linux)
+      if: runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: YtStem-Lin-VST3
+        path: build/YtStemPlugin.vst3
