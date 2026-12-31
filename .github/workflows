@@ -1,0 +1,50 @@
+name: Build VST3 Plugin (Root Source)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        build_type: [Release]
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+      with:
+        submodules: recursive
+
+    - name: Install Dependencies (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libasound2-dev libjack-jackd2-dev libx11-dev libglu1-mesa-dev libfreetype6-dev libxinerama-dev libxrandr-dev python3 python3-pip
+        pip3 install demucs basic-pitch yt-dlp
+
+    - name: Install Dependencies (MacOS)
+      if: runner.os == 'macOS'
+      run: |
+        brew install python3 yt-dlp
+        pip3 install demucs basic-pitch
+
+    - name: Configure CMake
+      # Assumes CMakeLists.txt is in the root directory
+      run: |
+        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+    - name: Build
+      # Builds from the root source structure
+      run: |
+        cmake --build build --config ${{ matrix.build_type }}
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: VST3-${{ matrix.os }}
+        path: build/YtStemPlugin.vst3
