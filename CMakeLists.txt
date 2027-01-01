@@ -4,31 +4,43 @@ project(YtStemVST VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Fetch JUCE automatically
 include(FetchContent)
 FetchContent_Declare(
     JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG v7.0.12 # Stable version recommended over master for builds
+    GIT_TAG 7.0.12
 )
 FetchContent_MakeAvailable(JUCE)
 
-# Define your VST3 plugin
 juce_add_plugin(YtStemVST
     COMPANY_NAME YourName
-    IS_BINARY_ONLY FALSE
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT FALSE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE YtSt
     PLUGIN_CODE Stm1
     FORMATS VST3 Standalone
     PRODUCT_NAME "YtStem VST"
 )
 
-# Link JUCE audio utilities
+target_sources(YtStemVST PRIVATE
+    main.cpp
+    MainComponent.cpp
+)
+
 target_link_libraries(YtStemVST
     PRIVATE
         juce::juce_audio_utils
         juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags
 )
 
-# Optional: Add source files if you have them
-# target_sources(YtStemVST PRIVATE src/main.cpp src/PluginProcessor.cpp)
+target_compile_definitions(YtStemVST
+    PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+)
