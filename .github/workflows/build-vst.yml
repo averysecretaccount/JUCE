@@ -22,7 +22,7 @@ jobs:
           if (-not $webview) { throw "WebView2 SDK package was not found." }
           $include = Join-Path $webview.FullName "build/native/include"
           $env:CMAKE_CXX_FLAGS = "/I$include"
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF "-DCMAKE_CXX_FLAGS=$env:CMAKE_CXX_FLAGS"
+          cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF "-DCMAKE_CXX_FLAGS=$env:CMAKE_CXX_FLAGS"
 
       - name: Build
         run: cmake --build build --config Release --parallel
