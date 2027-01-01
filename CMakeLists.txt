@@ -26,6 +26,9 @@ juce_add_plugin(YtStemVST
     PRODUCT_NAME "YtStem VST"
 )
 
+# Generate JuceHeader.h for the source files that include it.
+juce_generate_juce_header(YtStemVST)
+
 target_sources(YtStemVST PRIVATE
     main.cpp
     MainComponent.cpp
