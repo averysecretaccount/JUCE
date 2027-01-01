@@ -1,6 +1,8 @@
 name: Build VST3 Plugin
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
 
 jobs:
   build-windows:
@@ -8,66 +10,41 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: choco install -y cmake ninja
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
         with:
-          submodules: recursive
-
-      - name: Setup CMake
-        uses: lukka/run-cmake@v3
-        with:
-          cmakeVersion: "3.22"
-          ninjaPath: "C:/ProgramData/Chocolatey/bin/ninja.exe"
-          useVcpkgToolchainFile: false
-          cmakeBuildType: Debug
-          cmakeGenerator: Ninja
-          buildDirectory: "${{ github.workspace }}/build"
-          configurationRegexFilter: ".*"
-          buildWithCMake: true
-          useShell: true
-
-      - name: Install Dependencies
-        run: |
-          choco install -y cmake ninja
-          echo "C:\Program Files\CMake\bin" >> $GITHUB_PATH
-          echo "C:\ProgramData\Chocolatey\bin" >> $GITHUB_PATH
-
-      - name: Configure CMake
-        run: |
-          cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -G Ninja
-
-      - name: Build Project
-        run: |
-          cmake --build build --config Debug
+          name: YtStemVST-Windows
+          path: build/YtStemVST_artefacts/Release/VST3
 
   build-linux:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
-      - name: Install Dependencies
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential libx11-dev libgl1-mesa-dev libasound2-dev
+          sudo apt-get install -y cmake ninja-build build-essential pkg-config libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev
 
-      - name: Setup CMake
-        uses: lukka/run-cmake@v3
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
         with:
-          cmakeVersion: "3.22"
-          ninjaPath: "/usr/bin/ninja"
-          useVcpkgToolchainFile: false
-          cmakeBuildType: Debug
-          cmakeGenerator: Ninja
-          buildDirectory: "${{ github.workspace }}/build"
-          configurationRegexFilter: ".*"
-          buildWithCMake: true
-          useShell: true
-
-      - name: Configure CMake
-        run: |
-          cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -G Ninja
-
-      - name: Build Project
-        run: |
-          cmake --build build --config Debug
+          name: YtStemVST-Linux
+          path: build/YtStemVST_artefacts/Release/VST3
