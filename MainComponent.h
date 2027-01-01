@@ -34,9 +34,11 @@ private:
     juce::TextButton browseButton { "Browse Free Plugins" };
     juce::Label installPathLabel;
     juce::TextButton choosePathButton { "Choose Install Folder" };
+#if JUCE_WEB_BROWSER
     juce::WebBrowserComponent browser;
     bool browserVisible = false;
     bool browserLoaded = false;
+#endif
 
     juce::Label statusLabel;
 
