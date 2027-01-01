@@ -1,22 +1,10 @@
 name: Build VST3 Plugin
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-
-env:
-  CMAKE_GENERATOR: Ninja
-  JUCE_DIR: ${{ github.workspace }}/JUCE
-  BUILD_DIR: ${{ github.workspace }}/build
+on: [push, pull_request]
 
 jobs:
   build-windows:
     runs-on: windows-latest
-    strategy:
-      matrix:
-        arch: [x64]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,149 +13,61 @@ jobs:
 
       - name: Setup CMake
         uses: lukka/run-cmake@v3
+        with:
+          cmakeVersion: "3.22"
+          ninjaPath: "C:/ProgramData/Chocolatey/bin/ninja.exe"
+          useVcpkgToolchainFile: false
+          cmakeBuildType: Debug
+          cmakeGenerator: Ninja
+          buildDirectory: "${{ github.workspace }}/build"
+          configurationRegexFilter: ".*"
+          buildWithCMake: true
+          useShell: true
+
+      - name: Install Dependencies
+        run: |
+          choco install -y cmake ninja
+          echo "C:\Program Files\CMake\bin" >> $GITHUB_PATH
+          echo "C:\ProgramData\Chocolatey\bin" >> $GITHUB_PATH
 
       - name: Configure CMake
         run: |
-          cmake -B ${{ env.BUILD_DIR }} \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DJUCE_ENABLE_MODULE_SOURCE_REFERENCES=ON \
-            -DJUCE_EXCLUDE_AAX=ON \
-            -DJUCE_EXCLUDE_LV2=ON \
-            -DJUCE_EXCLUDE_AU=ON \
-            -DJUCE_EXCLUDE_AUV3=ON \
-            -DJUCE_EXCLUDE_WEBPLUGIN=ON \
-            -DJUCE_INCLUDE_JUCESAMPLES=OFF \
-            -DJUCE_INCLUDE_EXAMPLES=OFF \
-            -DJUCE_INCLUDE_TESTS=OFF \
-            -DJUCE_INCLUDE_DOCS=OFF \
-            -DJUCE_INCLUDE_EXTRA_MODULES=OFF \
-            -DJUCE_INCLUDE_EXTRA_EXAMPLES=OFF \
-            -DJUCE_INCLUDE_EXTRA_TESTS=OFF \
-            -DJUCE_INCLUDE_EXTRA_DOCS=OFF \
-            -DJUCE_INCLUDE_EXTRA_SAMPLECODE=OFF \
-            -DJUCE_INCLUDE_EXTRA_TOOLS=OFF \
-            -DJUCE_INCLUDE_EXTRA_APPS=OFF \
-            -DJUCE_INCLUDE_EXTRA_PLUGINS=OFF \
-            -DJUCE_INCLUDE_EXTRA_VST2_SDK=OFF \
-            -DJUCE_INCLUDE_VST2_SDK=OFF \
-            -DJUCE_INCLUDE_AAX_SDK=OFF \
-            -DJUCE_INCLUDE_LV2_SDK=OFF \
-            -DJUCE_INCLUDE_AU_SDK=OFF \
-            -DJUCE_INCLUDE_AUV3_SDK=OFF \
-            -DJUCE_INCLUDE_WEBPLUGIN_SDK=OFF \
-            -DJUCE_INCLUDE_IOS_SDK=OFF \
-            -DJUCE_INCLUDE_MACOS_SDK=OFF \
-            -DJUCE_INCLUDE_LINUX_SDK=OFF \
-            -DJUCE_INCLUDE_WINDOWS_SDK=OFF \
-            -DJUCE_INCLUDE_ANDROID_SDK=OFF \
-            -DJUCE_INCLUDE_WEBRTC=OFF \
-            -DJUCE_INCLUDE_OGG_THEORA=OFF \
-            -DJUCE_INCLUDE_OPUS=OFF \
-            -DJUCE_INCLUDE_VORBIS=OFF \
-            -DJUCE_INCLUDE_FLAC=OFF \
-            -DJUCE_INCLUDE_SNDFILE=OFF \
-            -DJUCE_INCLUDE_FFMPEG=OFF \
-            -DJUCE_INCLUDE_HARFBUZZ=OFF \
-            -DJUCE_INCLUDE_FREETYPE=OFF \
-            -DJUCE_INCLUDE_LUAJIT=OFF \
-            -DJUCE_INCLUDE_SQLITE=OFF \
-            -DJUCE_INCLUDE_XCODE=OFF \
-            -DJUCE_INCLUDE_VISUAL_STUDIO=OFF \
-            -DJUCE_INCLUDE_CLANG=OFF \
-            -DJUCE_INCLUDE_GCC=OFF \
-            -DJUCE_INCLUDE_INTEL_COMPILER=OFF \
-            -DJUCE_INCLUDE_MSVC=OFF \
-            -DJUCE_INCLUDE_APPLE_CLANG=OFF \
-            -DJUCE_INCLUDE_LLVM=OFF \
-            -DJUCE_INCLUDE_CLANG_FORMAT=OFF \
-            -DJUCE_INCLUDE_CLANG_TIDY=OFF \
-            -DJUCE_INCLUDE_CPPCHECK=OFF \
-            -DJUCE_INCLUDE_VALGRIND=OFF \
-            -DJUCE_INCLUDE_COVERAGE=OFF \
-            -DJUCE_INCLUDE_SANITIZERS=OFF \
-            -DJUCE_INCLUDE_ASAN=OFF \
-            -DJUCE_INCLUDE_UBSAN=OFF \
-            -DJUCE_INCLUDE_TSAN=OFF \
-            -DJUCE_INCLUDE_MSAN=OFF \
-            -DJUCE_INCLUDE_FUZZING=OFF \
-            -DJUCE_INCLUDE_PERFORMANCE=OFF \
-            -DJUCE_INCLUDE_DEBUG=OFF \
-            -DJUCE_INCLUDE_RELEASE=OFF \
-            -DJUCE_INCLUDE_MINIMAL=ON \
-            -DJUCE_USE_CURL=OFF \
-            -DJUCE_USE_WEBSOCKETS=OFF \
-            -DJUCE_USE_WEBRTC=OFF \
-            -DJUCE_USE_OGG_THEORA=OFF \
-            -DJUCE_USE_OPUS=OFF \
-            -DJUCE_USE_VORBIS=OFF \
-            -DJUCE_USE_FLAC=OFF \
-            -DJUCE_USE_SNDFILE=OFF \
-            -DJUCE_USE_FFMPEG=OFF \
-            -DJUCE_USE_HARFBUZZ=OFF \
-            -DJUCE_USE_FREETYPE=OFF \
-            -DJUCE_USE_LUAJIT=OFF \
-            -DJUCE_USE_SQLITE=OFF \
-            -DJUCE_USE_XCODE=OFF \
-            -DJUCE_USE_VISUAL_STUDIO=OFF \
-            -DJUCE_USE_CLANG=OFF \
-            -DJUCE_USE_GCC=OFF \
-            -DJUCE_USE_INTEL_COMPILER=OFF \
-            -DJUCE_USE_MSVC=OFF \
-            -DJUCE_USE_APPLE_CLANG=OFF \
-            -DJUCE_USE_LLVM=OFF \
-            -DJUCE_USE_CLANG_FORMAT=OFF \
-            -DJUCE_USE_CLANG_TIDY=OFF \
-            -DJUCE_USE_CPPCHECK=OFF \
-            -DJUCE_USE_VALGRIND=OFF \
-            -DJUCE_USE_COVERAGE=OFF \
-            -DJUCE_USE_SANITIZERS=OFF \
-            -DJUCE_USE_ASAN=OFF \
-            -DJUCE_USE_UBSAN=OFF \
-            -DJUCE_USE_TSAN=OFF \
-            -DJUCE_USE_MSAN=OFF \
-            -DJUCE_USE_FUZZING=OFF \
-            -DJUCE_USE_PERFORMANCE=OFF \
-            -DJUCE_USE_DEBUG=OFF \
-            -DJUCE_USE_RELEASE=OFF \
-            -DJUCE_USE_MINIMAL=ON
-        shell: bash
+          cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -G Ninja
 
-      - name: Build
+      - name: Build Project
         run: |
-          cmake --build ${{ env.BUILD_DIR }} --config Release --parallel
-        shell: bash
+          cmake --build build --config Debug
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: YtStem-VST3-Win-${{ matrix.arch }}
-          path: ${{ env.BUILD_DIR }}/Release/YtStem.vst3
-          retention-days: 5
-
-  build-macos:
-    runs-on: macos-latest
-    strategy:
-      matrix:
-        arch: [x86_64, arm64]
+  build-linux:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential libx11-dev libgl1-mesa-dev libasound2-dev
+
       - name: Setup CMake
         uses: lukka/run-cmake@v3
+        with:
+          cmakeVersion: "3.22"
+          ninjaPath: "/usr/bin/ninja"
+          useVcpkgToolchainFile: false
+          cmakeBuildType: Debug
+          cmakeGenerator: Ninja
+          buildDirectory: "${{ github.workspace }}/build"
+          configurationRegexFilter: ".*"
+          buildWithCMake: true
+          useShell: true
 
       - name: Configure CMake
         run: |
-          cmake -B ${{ env.BUILD_DIR }} \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DJUCE_ENABLE_MODULE_SOURCE_REFERENCES=ON \
-            -DJUCE_EXCLUDE_AAX=ON \
-            -DJUCE_EXCLUDE_LV2=ON \
-            -DJUCE_EXCLUDE_VST2=ON \
-            -DJUCE_EXCLUDE_WEBPLUGIN=ON \
-            -DJUCE_INCLUDE_JUCESAMPLES=OFF \
-            -DJUCE_INCLUDE_EXAMPLES=OFF \
-            -DJUCE_INCLUDE_TESTS=OFF \
-            -DJUCE_INCLUDE_DO
+          cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -G Ninja
+
+      - name: Build Project
+        run: |
+          cmake --build build --config Debug
