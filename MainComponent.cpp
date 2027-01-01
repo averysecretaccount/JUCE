@@ -40,6 +40,7 @@ MainComponent::MainComponent(juce::AudioProcessor& processor)
 
     browseButton.setButtonText("Browse Free Plugins");
     browseButton.onClick = [this] {
+#if JUCE_WEB_BROWSER
         browserVisible = !browserVisible;
         browser.setVisible(browserVisible);
         if (browserVisible && !browserLoaded) {
@@ -47,6 +48,9 @@ MainComponent::MainComponent(juce::AudioProcessor& processor)
             browserLoaded = true;
         }
         resized();
+#else
+        statusLabel.setText("The plugin browser is available in the Windows build.", juce::dontSendNotification);
+#endif
     };
     addAndMakeVisible(browseButton);
 
@@ -62,8 +66,10 @@ MainComponent::MainComponent(juce::AudioProcessor& processor)
     statusLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(statusLabel);
 
+#if JUCE_WEB_BROWSER
     browser.setVisible(false);
     addAndMakeVisible(browser);
+#endif
     setSize(900, 700);
 }
 
@@ -105,7 +111,11 @@ void MainComponent::resized()
     audioNameLabel.setBounds(area.removeFromTop(22));
     area.removeFromTop(12);
 
+#if JUCE_WEB_BROWSER
     auto lower = area.removeFromBottom(browserVisible ? 260 : 145);
+#else
+    auto lower = area.removeFromBottom(145);
+#endif
     libraryLabel.setBounds(lower.removeFromTop(22));
     lower.removeFromTop(5);
     auto row = lower.removeFromTop(30);
@@ -117,10 +127,12 @@ void MainComponent::resized()
     installPathLabel.setBounds(lower.removeFromTop(22));
     choosePathButton.setBounds(lower.removeFromTop(30).removeFromLeft(190));
 
+#if JUCE_WEB_BROWSER
     if (browserVisible)
-        browser.setBounds(lower.withHeight(260).translated(0, 0));
+        browser.setBounds(lower.withHeight(260));
     else
         browser.setBounds(0, 0, 0, 0);
+#endif
 
     statusLabel.setBounds(area.removeFromBottom(30));
 }
