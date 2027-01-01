@@ -14,8 +14,16 @@ jobs:
       - name: Install build tools
         run: choco install -y cmake ninja
 
+      - name: Install Microsoft Edge WebView2 SDK
+        shell: pwsh
+        run: nuget install Microsoft.Web.WebView2 -Version 1.0.2903.40 -OutputDirectory packages
+
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF
+        shell: pwsh
+        run: |
+          $webview = Get-ChildItem packages/Microsoft.Web.WebView2.* -Directory | Select-Object -First 1
+          $env:CMAKE_CXX_FLAGS = "-I$($webview.FullName)/build/native/include"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF "-DCMAKE_CXX_FLAGS=$env:CMAKE_CXX_FLAGS"
 
       - name: Build
         run: cmake --build build --config Release --parallel
@@ -35,7 +43,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential pkg-config libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev
+          sudo apt-get install -y cmake ninja-build build-essential pkg-config libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev libwebkit2gtk-4.1-dev
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_BUILD_EXAMPLES=OFF -DJUCE_BUILD_EXTRAS=OFF

@@ -13,12 +13,31 @@ public:
     void resized() override;
 
 private:
-    void triggerDownload();
+    void chooseAudioFile();
+    void chooseInstallFolder();
 
     GreyRoundedUI lookAndFeel;
-    juce::Label searchLabel;
-    juce::TextEditor searchBox;
-    juce::TextButton downloadButton { "Download Stems" };
+    juce::AudioFormatManager formatManager;
+    juce::AudioThumbnailCache thumbnailCache { 5 };
+    juce::AudioThumbnail thumbnail;
+    std::unique_ptr<juce::FileChooser> fileChooser;
+    juce::File installFolder;
+
+    juce::Label titleLabel;
+    juce::Label timelineLabel;
+    juce::TextButton importButton { "Import Audio" };
+    juce::Label audioNameLabel;
+
+    juce::Label libraryLabel;
+    juce::Label sizeLabel;
+    juce::TextEditor sizeLimitEditor;
+    juce::TextButton browseButton { "Browse Free Plugins" };
+    juce::Label installPathLabel;
+    juce::TextButton choosePathButton { "Choose Install Folder" };
+    juce::WebBrowserComponent browser;
+    bool browserVisible = false;
+    bool browserLoaded = false;
+
     juce::Label statusLabel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)

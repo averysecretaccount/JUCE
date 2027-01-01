@@ -34,6 +34,7 @@ target_sources(YtStemVST PRIVATE
 target_link_libraries(YtStemVST
     PRIVATE
         juce::juce_audio_utils
+        juce::juce_gui_extra
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
@@ -41,6 +42,7 @@ target_link_libraries(YtStemVST
 
 target_compile_definitions(YtStemVST
     PUBLIC
-        JUCE_WEB_BROWSER=0
+        JUCE_WEB_BROWSER=1
+        JUCE_USE_WIN_WEBVIEW2=1
         JUCE_USE_CURL=0
 )
