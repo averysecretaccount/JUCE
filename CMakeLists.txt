@@ -43,6 +43,7 @@ target_link_libraries(YtStemVST
 )
 
 target_compile_definitions(YtStemVST PUBLIC JUCE_USE_CURL=0)
+target_compile_definitions(YtStemVST PUBLIC JUCE_VST3_CAN_REPLACE_VST2=0)
 
 if(WIN32)
     target_compile_definitions(YtStemVST PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_WIN_WEBVIEW2=1)
